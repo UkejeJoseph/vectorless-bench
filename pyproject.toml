@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vectorless-bench"
+version = "0.1.0"
+description = "An advanced benchmarking suite for the Vectorless reasoning-based RAG engine"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+# Core deps are intentionally tiny: the harness, metrics, and smoke test run on
+# stdlib alone. Everything that needs a network or a heavy library is an extra,
+# imported lazily by the system that uses it.
+dependencies = [
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# the LLM-using systems (full_context, pageindex, agentic rivals, judge): Gemini on Vertex
+llm = ["google-genai>=1.30"]
+# the vector-RAG baseline
+vector = ["google-genai>=1.30", "psycopg[binary]>=3.1", "pgvector>=0.3", "sentence-transformers>=3.0"]
+# the BM25 baseline
+bm25 = ["rank-bm25>=0.2.2"]
+# the system under test
+vectorless = ["vectorless-sdk @ git+https://github.com/hallelx2/vectorless-sdk.git@ac879239af1a26eaf1cd4f52f7104641317921df#subdirectory=python"]
+# public datasets (FinanceBench) + PDF extraction for the downloader
+data = ["datasets>=2.19", "pypdf>=4.0", "requests>=2.31", "pyarrow>=15"]
+# rival systems that run their own published code
+rivals = ["pageindex>=0.4", "litellm>=1.60", "faiss-cpu>=1.8", "umap-learn>=0.5", "tenacity>=8", "tiktoken>=0.7", "openai>=1.40", "transformers>=4.38"]
+# plots in the report
+viz = ["matplotlib>=3.8"]
+# everything
+all = [
+  "google-genai>=1.30", "sentence-transformers>=3.0",
+  "psycopg[binary]>=3.1", "pgvector>=0.3", "rank-bm25>=0.2.2",
+  "vectorless-sdk @ git+https://github.com/hallelx2/vectorless-sdk.git@ac879239af1a26eaf1cd4f52f7104641317921df#subdirectory=python", "datasets>=2.19", "pypdf>=4.0", "requests>=2.31", "pyarrow>=15",
+  "matplotlib>=3.8", "pageindex>=0.4", "litellm>=1.60", "faiss-cpu>=1.8", "umap-learn>=0.5", "tenacity>=8", "tiktoken>=0.7", "openai>=1.40", "transformers>=4.38",
+]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+vlbench = "vectorless_bench.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vectorless_bench"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.hatch.metadata]
+# vectorless-sdk is pinned to a git ref until a PyPI release carries Timing.
+allow-direct-references = true
